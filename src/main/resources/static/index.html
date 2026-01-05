@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Revenue Insights Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background:#0f172a; color:white; font-family:Arial; }
+        h1 { text-align:center; }
+        .box {
+            width:85%; margin:30px auto; background:#020617;
+            padding:20px; border-radius:12px;
+        }
+        button {
+            background:#2563eb; color:white; border:none;
+            padding:8px 14px; border-radius:6px; cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📊 Smart Revenue & Sales Insights</h1>
+
+<div class="box">
+    <h3>Area-wise Revenue (Bar)</h3>
+    <canvas id="areaChart"></canvas>
+    <br/>
+    <button onclick="downloadPdf()">PDF</button>
+    <button onclick="downloadCsv()">CSV</button>
+</div>
+
+<div class="box">
+    <h3>Monthly Revenue (Area Chart)</h3>
+    <canvas id="monthChart"></canvas>
+</div>
+
+<div class="box">
+    <h3>Yearly Revenue (Line Chart)</h3>
+    <canvas id="yearChart"></canvas>
+</div>
+
+<script>
+    /* -------- AREA -------- */
+    fetch('/api/sales/area')
+        .then(r=>r.json()).then(d=>{
+        new Chart(areaChart,{
+            type:'bar',
+            data:{labels:d.map(x=>x[0]),
+                datasets:[{label:'Revenue',data:d.map(x=>x[1]),backgroundColor:'#38bdf8'}]}
+        });
+    });
+
+    /* -------- MONTH -------- */
+    fetch('/api/sales/month')
+        .then(r=>r.json()).then(d=>{
+        new Chart(monthChart,{
+            type:'line',
+            data:{labels:d.map(x=>x[0]),
+                datasets:[{label:'Revenue',data:d.map(x=>x[1]),
+                    fill:true,backgroundColor:'rgba(56,189,248,.3)',borderColor:'#38bdf8'}]}
+        });
+    });
+
+    /* -------- YEAR -------- */
+    fetch('/api/sales/year')
+        .then(r=>r.json()).then(d=>{
+        new Chart(yearChart,{
+            type:'line',
+            data:{labels:d.map(x=>x[0]),
+                datasets:[{label:'Revenue',data:d.map(x=>x[1]),borderColor:'#22c55e'}]}
+        });
+    });
+
+    function downloadPdf(){ location.href="/api/reports/area/pdf"; }
+    function downloadCsv(){ location.href="/api/reports/area/csv"; }
+</script>
+
+</body>
+</html>

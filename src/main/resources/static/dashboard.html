@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Revenue Insights Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+        }
+
+        .chart-box {
+            background: #1e1e1e;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+
+        button {
+            background-color: #03dac6;
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            margin-right: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #00bfa5;
+        }
+
+        .btn-group {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📊 Smart Revenue & Sales Insights</h1>
+
+<div class="container">
+
+    <!-- AREA WISE BAR CHART -->
+    <div class="chart-box">
+        <h2>Area-wise Revenue (Bar Chart)</h2>
+        <canvas id="areaChart"></canvas>
+
+        <div class="btn-group">
+            <button onclick="downloadPdf('area')">Download PDF</button>
+            <button onclick="downloadCsv('area')">Download CSV</button>
+        </div>
+    </div>
+
+    <!-- MONTHLY AREA GRAPH -->
+    <div class="chart-box">
+        <h2>Monthly Revenue (Area Chart)</h2>
+        <canvas id="monthChart"></canvas>
+
+        <div class="btn-group">
+            <button onclick="downloadPdf('month')">Download PDF</button>
+            <button onclick="downloadCsv('month')">Download CSV</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --------- AREA BAR CHART ----------
+    fetch('/api/sales/area')
+        .then(res => res.json())
+        .then(data => {
+            const labels = data.map(d => d[0]);   // area
+            const values = data.map(d => d[1]);   // revenue
+
+            new Chart(document.getElementById('areaChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: values,
+                        backgroundColor: '#03dac6'
+                    }]
+                }
+            });
+        });
+
+    // --------- MONTH AREA CHART ----------
+    fetch('/api/sales/month')
+        .then(res => res.json())
+        .then(data => {
+            const labels = data.map(d => d[0]);   // month
+            const values = data.map(d => d[1]);   // revenue
+
+            new Chart(document.getElementById('monthChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: values,
+                        fill: true,
+                        borderColor: '#03dac6',
+                        backgroundColor: 'rgba(3,218,198,0.3)'
+                    }]
+                }
+            });
+        });
+
+    function downloadPdf(type) {
+        window.location.href = `/api/reports/${type}/pdf`;
+    }
+
+    function downloadCsv(type) {
+        window.location.href = `/api/reports/${type}/csv`;
+    }
+</script>
+
+</body>
+</html>
